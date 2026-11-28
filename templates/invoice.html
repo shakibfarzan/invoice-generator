@@ -342,21 +342,6 @@
 
 	<!-- Header: company brand on the right, invoice title + metadata on the left -->
 	<header class="header">
-		<div class="brand">
-			{{if .Logo}}<img class="logo" src="{{.Logo}}" alt="{{if .Company.Name}}{{.Company.Name}}{{else}}لوگو{{end}}">{{end}}
-			{{if .Company.Name}}
-			<div class="brand-text">
-				<div class="brand-name">{{.Company.Name}}</div>
-				<div class="brand-contact">
-					{{if .Company.Phone}}<span>{{.Company.Phone}}</span>{{end}}
-					{{if .Company.Email}}<span dir="ltr">{{.Company.Email}}</span>{{end}}
-					{{if .Company.Website}}<span dir="ltr">{{.Company.Website}}</span>{{end}}
-					{{if .Company.Address}}<span>{{.Company.Address}}</span>{{end}}
-				</div>
-			</div>
-			{{end}}
-		</div>
-
 		<div class="meta-wrap">
 			<h1 class="title">فاکتور فروش</h1>
 			<table class="meta">
@@ -379,8 +364,8 @@
 			{{if .Company.Name}}
 				<p class="name">{{.Company.Name}}</p>
 				{{if .Company.TaxID}}<p class="detail">شناسه ملی / کد مالیاتی: {{.Company.TaxID}}</p>{{end}}
-				{{if .Company.Phone}}<p class="detail">{{.Company.Phone}}</p>{{end}}
-				{{if .Company.Email}}<p class="detail" dir="ltr">{{.Company.Email}}</p>{{end}}
+				{{if .Company.Phone}}<p class="detail" dir="ltr">{{.Company.Phone}}</p>{{end}}
+				{{if .Company.Email}}<p class="detail">{{.Company.Email}}</p>{{end}}
 				{{if .Company.Address}}<p class="detail">{{.Company.Address}}</p>{{end}}
 			{{else}}
 				<p class="name empty">—</p>

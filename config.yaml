@@ -11,20 +11,20 @@
 
 company:
   # Legal / trading name shown in the header and the "seller" box.
-  name: "شرکت فاکتورساز نمونه"
+  name: "پارسا"
 
   # Logo image. Path is resolved relative to the directory the CLI is run
   # from. Supported formats: png, jpg, jpeg, svg, gif, webp.
   # If the file is missing or unreadable, NO logo space is rendered.
   logo: ./assets/logo.png
 
-  phone:   "+98 21 1234 5678"
-  email:   info@example.com
-  address: "تهران، ایران"
-  website: "https://example.com"
+  phone:   ""
+  email:   
+  address: ""
+  website: ""
 
   # Economic / VAT registration number.
-  tax_id: "1234567890"
+  tax_id: ""
 
 # Reserved for roadmap step 22 (default currency, tax rate, output dir).
 # Currently ignored by the generator.
