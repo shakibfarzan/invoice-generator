@@ -24,6 +24,9 @@ future accounting application (see the roadmap file).
 - **Deterministic money math** — amounts are stored as integers (smallest
   currency unit) so there are no floating-point rounding surprises.
 - **Professional PDF** — A4, RTL layout, embedded Persian font (Vazirmatn).
+- **Cross-platform** — one codebase for Linux, Windows and macOS. The
+  rendered HTML is streamed to the browser over the Chrome DevTools
+  Protocol: no temporary files, no symlinks, no OS-specific setup.
 - **Company branding** — an optional `config.yaml` supplies the seller's name,
   contact details and logo (roadmap steps 23 & 24).
 - **Safe output names** — the PDF is written as `invoice-<number>.pdf` with the
@@ -33,10 +36,86 @@ future accounting application (see the roadmap file).
 
 ## Requirements
 
-- **Go 1.27 or newer** (see `go.mod`).
-- **Chromium or Google Chrome** — PDF generation drives a headless browser via
-  [`chromedp`](https://github.com/chromedp/chromedp). The browser is discovered
-  on your system; on Windows you may need to point Chromium at an executable.
+- **Go 1.27 or newer** (see `go.mod`) to build.
+- **Google Chrome or Chromium at runtime** — PDF generation drives a headless
+  browser via [`chromedp`](https://github.com/chromedp/chromedp). Any standard
+  installation works (APT, Snap, Flatpak, Homebrew, winget, the official
+  installers, ...); no particular package manager is assumed.
+
+### Supported operating systems
+
+| OS      | Support                                                                 |
+|---------|-------------------------------------------------------------------------|
+| Linux   | Supported; integration-tested with a local Chrome/Chromium.             |
+| Windows | Supported; cross-compiled (`GOOS=windows GOARCH=amd64`) with the same code. |
+| macOS   | Supported; cross-compiled for both `amd64` and `arm64` with the same code. |
+
+Cross-compilation proves that the code builds for an OS; the actual browser
+run happens locally on that OS whenever Chrome/Chromium is installed.
+
+### Browser discovery
+
+The browser executable is located automatically, in this order:
+
+1. **`CHROME_BIN` (optional)** — if set to a non-empty value, that exact
+   executable is validated and used. The value may contain spaces (e.g.
+   `C:\Program Files\...`) and needs no extra escaping; a pair of surrounding
+   double quotes is tolerated. A wrong path fails fast with a clear error
+   instead of falling back silently.
+2. **chromedp's built-in discovery** — the default: it knows the standard
+   install locations for each OS (PATH entries such as `google-chrome` and
+   `chromium` on Linux, `Program Files` on Windows, `/Applications` on macOS).
+
+The invoice HTML is handed to the browser over the Chrome DevTools protocol
+(`Page.setDocumentContent`) and printed from memory with `Page.printToPDF`,
+so **no temporary HTML file is ever created**. There is no `TMPDIR` (or any
+other temporary-directory) configuration step — the Snap-confined Chromium
+workaround that previously required one is obsolete.
+
+#### `CHROME_BIN` examples
+
+Linux (bash/zsh):
+
+```bash
+export CHROME_BIN=/usr/bin/chromium            # apt; snap: /snap/bin/chromium
+./invoice generate examples/invoice.xlsx
+```
+
+Windows (PowerShell):
+
+```powershell
+$env:CHROME_BIN = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+.\invoice.exe generate examples\invoice.xlsx
+```
+
+Windows (cmd.exe — quote the whole assignment):
+
+```bat
+set "CHROME_BIN=C:\Program Files\Google\Chrome\Application\chrome.exe"
+invoice.exe generate examples\invoice.xlsx
+```
+
+macOS (zsh):
+
+```bash
+export CHROME_BIN="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+./invoice generate examples/invoice.xlsx
+```
+
+To make it permanent, set the variable in your shell profile (`~/.bashrc`,
+`~/.zshrc`), in the Windows *Environment Variables* dialog, or in your
+system's service definition.
+
+### Troubleshooting
+
+| Symptom | What to do |
+|---------|------------|
+| `no usable Chrome/Chromium browser: ... executable file not found in $PATH` | No browser was found. Install Google Chrome or Chromium, or set `CHROME_BIN`. |
+| `CHROME_BIN=... is not a usable browser executable: ...` | The configured path is wrong, points at a directory, or is not executable. Fix the value and verify with `"$CHROME_BIN" --version` (PowerShell: `& $env:CHROME_BIN --version`). |
+| `no usable Chrome/Chromium browser: failed to start the browser configured via CHROME_BIN (...)` | The program at `CHROME_BIN` exists but is not a working Chrome/Chromium, or crashed during startup. Run it manually (`<path> --version`) to see why. |
+| `chrome failed to start:` followed by the browser's stderr | The browser itself refused to run (missing libraries, sandbox policy, ...). Copy the printed stderr and reproduce the launch manually. |
+| `document did not become ready for printing within 20s` | The page never finished loading. All fonts and images are embedded in the document, so this indicates a browser problem — check startup issues first. |
+| `... context deadline exceeded` | The whole print exceeded the 60-second budget (`pdfTimeout` in `cmd/invoice/main.go`) — usually a browser that hung while starting up. |
 
 ---
 
@@ -167,6 +246,16 @@ CLI, or Chromium, so it can later be lifted into a larger accounting backend.
 go test ./...        # run the test suite
 go vet ./...         # static checks
 gofmt -l .           # list files needing formatting (use `gofmt -w .` to fix)
+```
+
+Most tests never launch a browser. The PDF integration tests (rendering a
+real PDF through headless Chromium) detect whether Chrome/Chromium is
+available and **skip with an explicit reason** when it is not, so the suite
+stays green without a browser installed. To exercise them, install a browser
+or point `CHROME_BIN` at one:
+
+```bash
+CHROME_BIN=/usr/bin/chromium go test ./internal/pdf/ -v
 ```
 
 The config file is parsed with a tiny, dependency-free YAML subset tailored to

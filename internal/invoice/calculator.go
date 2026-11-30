@@ -3,8 +3,8 @@ package invoice
 // ComputeItemPrices fills in FinalUnitPrice and Price for every item based
 // on its UnitPrice, DiscountPercent, and Quantity.
 //
-//   FinalUnitPrice = UnitPrice − (UnitPrice × DiscountPercent / 100)
-//   Price          = FinalUnitPrice × Quantity
+//	FinalUnitPrice = UnitPrice − (UnitPrice × DiscountPercent / 100)
+//	Price          = FinalUnitPrice × Quantity
 //
 // The slice is modified in place.
 func ComputeItemPrices(items []InvoiceItem) {

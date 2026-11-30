@@ -9,7 +9,6 @@ import (
 
 import ptime "github.com/yaa110/go-persian-calendar"
 
-
 // digitGroupSeparator separates thousands in rendered amounts.
 const digitGroupSeparator = ","
 

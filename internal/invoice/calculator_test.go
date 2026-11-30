@@ -4,16 +4,16 @@ import "testing"
 
 func TestComputeItemPrices(t *testing.T) {
 	tests := []struct {
-		name              string
-		items             []InvoiceItem
+		name               string
+		items              []InvoiceItem
 		wantFinalUnitPrice []int64
-		wantPrice         []int64
+		wantPrice          []int64
 	}{
 		{
-			name:              "empty items",
-			items:             nil,
+			name:               "empty items",
+			items:              nil,
 			wantFinalUnitPrice: nil,
-			wantPrice:         nil,
+			wantPrice:          nil,
 		},
 		{
 			name: "no discount",
@@ -21,7 +21,7 @@ func TestComputeItemPrices(t *testing.T) {
 				{Description: "A", Quantity: 2, UnitPrice: 500000, DiscountPercent: 0},
 			},
 			wantFinalUnitPrice: []int64{500000},
-			wantPrice:         []int64{1000000},
+			wantPrice:          []int64{1000000},
 		},
 		{
 			name: "with 10 percent discount",
@@ -29,7 +29,7 @@ func TestComputeItemPrices(t *testing.T) {
 				{Description: "A", Quantity: 3, UnitPrice: 250000, DiscountPercent: 10},
 			},
 			wantFinalUnitPrice: []int64{225000},
-			wantPrice:         []int64{675000},
+			wantPrice:          []int64{675000},
 		},
 		{
 			name: "full 100 percent discount",
@@ -37,7 +37,7 @@ func TestComputeItemPrices(t *testing.T) {
 				{Description: "Free", Quantity: 5, UnitPrice: 100000, DiscountPercent: 100},
 			},
 			wantFinalUnitPrice: []int64{0},
-			wantPrice:         []int64{0},
+			wantPrice:          []int64{0},
 		},
 		{
 			name: "multiple items mixed",
@@ -47,7 +47,7 @@ func TestComputeItemPrices(t *testing.T) {
 				{Description: "C", Quantity: 1, UnitPrice: 1000000, DiscountPercent: 0},
 			},
 			wantFinalUnitPrice: []int64{500000, 225000, 1000000},
-			wantPrice:         []int64{1000000, 675000, 1000000},
+			wantPrice:          []int64{1000000, 675000, 1000000},
 		},
 	}
 

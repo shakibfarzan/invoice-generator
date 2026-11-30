@@ -135,7 +135,7 @@ func ParseTemplate() (*template.Template, error) {
 			"money": func(v int64) string { return ToPersianDigits(FormatMoney(v)) },
 			"pct":   func(v float32) string { return ToPersianDigits(FormatPercent(v)) },
 			"inc":   func(i int) string { return ToPersianDigits(strconv.Itoa(i + 1)) },
-			"fa": ToPersianDigits,
+			"fa":    ToPersianDigits,
 		}).
 		Parse(templates.InvoiceHTML)
 	if err != nil {

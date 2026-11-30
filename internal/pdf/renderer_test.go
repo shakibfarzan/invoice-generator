@@ -52,16 +52,19 @@ func renderSample(t *testing.T, discount float32) string {
 }
 
 func TestRenderContainsInvoiceData(t *testing.T) {
-	// Without a discount, item totals are 2 × 500,000 and 3 × 250,000.
+	// The template renders every number and the date as Persian digits
+	// (invoice numbers, money, and the Jalali calendar date), so the
+	// expectations below are Persian forms of the sample data:
+	// 2 × 500,000 = 1,000,000 and 3 × 250,000 = 750,000, total 1,750,000.
 	wants := []string{
-		"10023",
-		"2026-09-13",
+		"۱۰۰۲۳",      // invoice number 10023
+		"۱۴۰۵/۰۶/۲۲", // 2026-09-13 as a Jalali date
 		"شرکت نمونه",
 		"Product A",
 		"PRD-001",
-		"1,000,000",
-		"750,000",
-		"1,750,000",
+		"۱,۰۰۰,۰۰۰",
+		"۷۵۰,۰۰۰",
+		"۱,۷۵۰,۰۰۰",
 		"توضیحات نمونه",
 	}
 
@@ -81,6 +84,9 @@ func TestRenderTotalsUseFormattedMoney(t *testing.T) {
 	if strings.Contains(html, "1750000") {
 		t.Error("rendered HTML contains the unformatted total 1750000")
 	}
+	if !strings.Contains(html, "۱,۷۵۰,۰۰۰") {
+		t.Error("rendered HTML does not contain the formatted total ۱,۷۵۰,۰۰۰")
+	}
 	if !strings.Contains(html, "جمع کل") {
 		t.Error("rendered HTML is missing the grand total label")
 	}
@@ -93,7 +99,7 @@ func TestRenderDiscountColumn(t *testing.T) {
 		if !strings.Contains(html, "تخفیف") {
 			t.Error("expected the discount column for a discounted item")
 		}
-		if !strings.Contains(html, "10٪") {
+		if !strings.Contains(html, "۱۰٪") {
 			t.Error("expected the discount percentage to be rendered")
 		}
 	})
