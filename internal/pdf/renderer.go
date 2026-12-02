@@ -35,7 +35,7 @@ const (
 // View is the complete set of data the HTML template may read.
 //
 // It exists so the template never reaches into the domain for anything that
-// is not already computed: totals arrive as a single int64 and dates arrive
+// is not already computed: the invoice total arrives as an int64 and dates arrive
 // as strings.
 type View struct {
 	// Invoice carries the metadata (number, customer, notes).
@@ -98,6 +98,11 @@ func NewView(inv invoice.Invoice, total int64, company config.Company) View {
 	}
 
 	return view
+}
+
+// AccountTotal returns the balance after applying the invoice total.
+func (v View) AccountTotal() (int64, error) {
+	return invoice.CalculateAccountTotal(v.Total, v.Invoice.BalanceBefore())
 }
 
 // Render returns the full HTML document for the view.

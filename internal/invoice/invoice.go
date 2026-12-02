@@ -19,4 +19,14 @@ type Invoice struct {
 	Customer    string
 	Items       []InvoiceItem
 	Description string
+	// PreviousBalance is the signed balance in toman before this invoice.
+	// Nil means no balance was supplied.
+	PreviousBalance *int64
+}
+
+func (inv Invoice) BalanceBefore() int64 {
+	if inv.PreviousBalance == nil {
+		return 0
+	}
+	return *inv.PreviousBalance
 }

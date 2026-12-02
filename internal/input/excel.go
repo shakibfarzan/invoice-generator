@@ -2,6 +2,7 @@ package input
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -120,6 +121,15 @@ func parseInvoiceSheet(f *excelize.File) (invoice.Invoice, error) {
 			inv.Date = date
 		case "customer":
 			inv.Customer = value
+		case "previous_balance":
+			if value == "" {
+				continue
+			}
+			balance, err := strconv.ParseInt(value, 10, 64)
+			if err != nil {
+				return invoice.Invoice{}, fmt.Errorf("invalid previous_balance on row %d: expected a whole amount in toman: %w", rowNumber, err)
+			}
+			inv.PreviousBalance = &balance
 		case "description":
 			inv.Description = value
 		default:
