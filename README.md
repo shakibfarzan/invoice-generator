@@ -78,28 +78,28 @@ Linux (bash/zsh):
 
 ```bash
 export CHROME_BIN=/usr/bin/chromium            # apt; snap: /snap/bin/chromium
-./invoice generate examples/invoice.xlsx
+./invoice generate examples/invoice.xlsx --previous-balance 0
 ```
 
 Windows (PowerShell):
 
 ```powershell
 $env:CHROME_BIN = "C:\Program Files\Google\Chrome\Application\chrome.exe"
-.\invoice.exe generate examples\invoice.xlsx
+.\invoice.exe generate examples\invoice.xlsx --previous-balance 0
 ```
 
 Windows (cmd.exe — quote the whole assignment):
 
 ```bat
 set "CHROME_BIN=C:\Program Files\Google\Chrome\Application\chrome.exe"
-invoice.exe generate examples\invoice.xlsx
+invoice.exe generate examples\invoice.xlsx --previous-balance 0
 ```
 
 macOS (zsh):
 
 ```bash
 export CHROME_BIN="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-./invoice generate examples/invoice.xlsx
+./invoice generate examples/invoice.xlsx --previous-balance 0
 ```
 
 To make it permanent, set the variable in your shell profile (`~/.bashrc`,
@@ -148,7 +148,8 @@ go build -o invoice ./cmd/invoice
 | `Items`   | One row per line item with a header row.                  |
 
 Recognized `Invoice` fields: `invoice_number`, `date` (YYYY-MM-DD),
-`customer`, `description` (optional).
+`customer`, `description` (optional), and `previous_balance` (whole toman).
+Provide `previous_balance` in the sheet or pass `--previous-balance`.
 
 Recognized `Items` columns: `description` (required), `quantity` (required),
 `unit_price` (required), `technical_code` (optional), `discount_percent`
@@ -158,7 +159,7 @@ Recognized `Items` columns: `description` (required), `quantity` (required),
 metadata with flags:
 
 ```bash
-./invoice generate items.csv --number 10023 --date 2026-09-12 --customer "Company ABC"
+./invoice generate items.csv --number 10023 --date 2026-09-12 --customer "Company ABC" --previous-balance 250000
 ```
 
 ### Flags
@@ -168,13 +169,18 @@ metadata with flags:
 | `--number`            | `""`           | Invoice number (required for CSV input).                         |
 | `--date`              | `""`           | Invoice date, `YYYY-MM-DD` (required for CSV input).             |
 | `--customer`          | `""`           | Customer name (required for CSV input).                          |
+| `--previous-balance`  | Required¹      | Signed previous account balance in whole toman.                 |
 | `--output`, `-o`      | `output`       | Directory where the PDF is written.                              |
 | `--config`            | `config.yaml`  | Path to the optional company config file (branding/logo).        |
+
+¹ Required for CSV and for Excel files without `previous_balance`. The flag overrides the Excel value when supplied. Enter `0` for no prior balance or a negative amount for customer credit.
+
+The PDF and CLI summary show the invoice total after discounts, the previous balance, and their sum.
 
 ### Example
 
 ```bash
-./invoice generate examples/invoice.xlsx
+./invoice generate examples/invoice.xlsx --previous-balance 0
 # ▸ output/invoice-10023.pdf
 ```
 

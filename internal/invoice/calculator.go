@@ -1,5 +1,10 @@
 package invoice
 
+import (
+	"fmt"
+	"math"
+)
+
 // ComputeItemPrices fills in FinalUnitPrice and Price for every item based
 // on its UnitPrice, DiscountPercent, and Quantity.
 //
@@ -27,4 +32,13 @@ func CalculateTotal(invoice Invoice) int64 {
 		sum += item.Price
 	}
 	return sum
+}
+
+// CalculateAccountTotal adds the signed previous balance to the invoice total.
+func CalculateAccountTotal(total, previousBalance int64) (int64, error) {
+	if (previousBalance > 0 && total > math.MaxInt64-previousBalance) ||
+		(previousBalance < 0 && total < math.MinInt64-previousBalance) {
+		return 0, fmt.Errorf("account total exceeds the supported range in toman")
+	}
+	return total + previousBalance, nil
 }

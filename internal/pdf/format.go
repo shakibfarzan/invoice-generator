@@ -31,16 +31,11 @@ var faDigits = strings.NewReplacer(
 //	FormatMoney(1234500)   // "1,234,500"
 //	FormatMoney(-1234500)  // "-1,234,500"
 func FormatMoney(amount int64) string {
-	negative := amount < 0
-	if negative {
-		amount = -amount
+	digits := strconv.FormatInt(amount, 10)
+	if amount < 0 {
+		return "-" + groupDigits(digits[1:])
 	}
-
-	grouped := groupDigits(strconv.FormatInt(amount, 10))
-	if negative {
-		return "-" + grouped
-	}
-	return grouped
+	return groupDigits(digits)
 }
 
 // FormatPercent renders a discount percentage without a trailing ".0".

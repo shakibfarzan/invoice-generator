@@ -142,3 +142,19 @@ func TestRenderEmptyInvoice(t *testing.T) {
 		t.Error("expected the totals block even for an empty invoice")
 	}
 }
+
+func TestRenderAccountBalances(t *testing.T) {
+	inv := sampleInvoice(0)
+	balance := int64(-250000)
+	inv.PreviousBalance = &balance
+
+	html, err := Render(NewView(inv, 1750000, config.Company{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"جمع کل فاکتور", "۱,۷۵۰,۰۰۰", "مانده حساب قبلی", "-۲۵۰,۰۰۰", "جمع کل حساب با احتساب این فاکتور", "۱,۵۰۰,۰۰۰"} {
+		if !strings.Contains(html, want) {
+			t.Errorf("rendered HTML does not contain %q", want)
+		}
+	}
+}

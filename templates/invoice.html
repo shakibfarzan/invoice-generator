@@ -271,7 +271,7 @@
 			font-weight: 700;
 		}
 
-		.totals .grand .amount {
+		.totals .amount {
 			text-align: left;
 			direction: ltr;
 			white-space: nowrap;
@@ -411,11 +411,19 @@
 			</tbody>
 		</table>
 
-		<!-- Grand total only: no tax, no intermediate sums -->
+		<!-- Invoice total and account balances -->
 		<table class="totals">
-			<tr class="grand">
-				<td>جمع کل</td>
+			<tr>
+				<td>جمع کل فاکتور</td>
 				<td class="amount">{{money .Total}}<span class="unit">تومان</span></td>
+			</tr>
+			<tr>
+				<td>مانده حساب قبلی</td>
+				<td class="amount">{{money .Invoice.BalanceBefore}}<span class="unit">تومان</span></td>
+			</tr>
+			<tr class="grand">
+				<td>جمع کل حساب با احتساب این فاکتور</td>
+				<td class="amount">{{money .AccountTotal}}<span class="unit">تومان</span></td>
 			</tr>
 		</table>
 

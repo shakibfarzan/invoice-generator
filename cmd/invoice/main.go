@@ -33,9 +33,10 @@ const pdfTimeout = 60 * time.Second
 
 var (
 	// CSV files only carry item rows, so metadata must come from flags.
-	flagNumber   string
-	flagDate     string
-	flagCustomer string
+	flagNumber          string
+	flagDate            string
+	flagCustomer        string
+	flagPreviousBalance int64
 	// Where the generated PDF is written.
 	flagOutput string
 	// Path to the optional company configuration file (roadmap steps 23/24).
@@ -72,7 +73,8 @@ Excel workbooks must contain two sheets:
   • "Items"   — one row per line item
 
 CSV files contain only the items table. Supply the missing metadata with
-the --number, --date, and --customer flags.`,
+the --number, --date, and --customer flags. Provide the previous account
+balance in toman using --previous-balance or the Excel previous_balance field.`,
 
 		// Exactly one positional argument: the file path.
 		Args: cobra.ExactArgs(1),
@@ -89,6 +91,8 @@ the --number, --date, and --customer flags.`,
 		"invoice date in YYYY-MM-DD format (required when input is CSV)")
 	generateCmd.Flags().StringVar(&flagCustomer, "customer", "",
 		"customer name (required when input is CSV)")
+	generateCmd.Flags().Int64Var(&flagPreviousBalance, "previous-balance", 0,
+		"previous account balance in whole toman (negative for customer credit)")
 	generateCmd.Flags().StringVarP(&flagOutput, "output", "o", "output",
 		"directory where the PDF is written")
 	generateCmd.Flags().StringVar(&flagConfig, "config", "config.yaml",
@@ -119,6 +123,13 @@ func runGenerate(cmd *cobra.Command, args []string) error {
 		return err // wrapped with context by the parser
 	}
 
+	if cmd.Flags().Changed("previous-balance") {
+		inv.PreviousBalance = &flagPreviousBalance
+	}
+	if inv.PreviousBalance == nil {
+		return fmt.Errorf("previous balance is required: use --previous-balance or the Excel previous_balance field (use 0 for no balance)")
+	}
+
 	// 2. Validate ------------------------------------------------------------
 	fmt.Println("Validating invoice...")
 
@@ -131,6 +142,10 @@ func runGenerate(cmd *cobra.Command, args []string) error {
 
 	invoice.ComputeItemPrices(inv.Items)
 	total := invoice.CalculateTotal(inv)
+	accountTotal, err := invoice.CalculateAccountTotal(total, inv.BalanceBefore())
+	if err != nil {
+		return err
+	}
 
 	// 4. Load company branding (optional) -----------------------------------
 	// Roadmap steps 23/24: the seller's name, contact details and logo live
@@ -142,7 +157,7 @@ func runGenerate(cmd *cobra.Command, args []string) error {
 	}
 
 	// 5. Print summary -------------------------------------------------------
-	printSummary(inv, total, cfg.Company)
+	printSummary(inv, total, accountTotal, cfg.Company)
 
 	// 6. Write the PDF -------------------------------------------------------
 	outputPath, err := writePDF(inv, total, cfg.Company)
@@ -249,7 +264,7 @@ func parseInput(path string) (invoice.Invoice, error) {
 // printSummary — human-readable output (until PDF generation lands).
 // ---------------------------------------------------------------------------
 
-func printSummary(inv invoice.Invoice, total int64, company config.Company) {
+func printSummary(inv invoice.Invoice, total, accountTotal int64, company config.Company) {
 	fmt.Println()
 	fmt.Println("✓ Invoice is valid!")
 	fmt.Println()
@@ -281,6 +296,8 @@ func printSummary(inv invoice.Invoice, total int64, company config.Company) {
 	}
 
 	fmt.Println("  " + strings.Repeat("-", 72))
-	fmt.Printf("  %54s  %12d\n", "Total:", total)
+	fmt.Printf("  %54s  %12d\n", "Invoice total (toman):", total)
+	fmt.Printf("  %54s  %12d\n", "Previous balance (toman):", inv.BalanceBefore())
+	fmt.Printf("  %54s  %12d\n", "Account total (toman):", accountTotal)
 	fmt.Println()
 }
