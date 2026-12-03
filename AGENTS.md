@@ -1,5 +1,7 @@
 # Invoice Generator agent instructions
 
+Follow [WORKFLOW.md](WORKFLOW.md) to verify changes from invoice input through PDF output.
+
 - Use `cmd/invoice/` as the CLI entry point. Keep parsing in
   `internal/input/`, calculation and validation in `internal/invoice/`,
   and HTML and Chromium rendering in `internal/pdf/`.
