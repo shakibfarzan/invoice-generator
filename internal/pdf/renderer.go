@@ -24,85 +24,54 @@ import (
 )
 
 const (
-	// dateLayout is the rendering format for the invoice date. The domain
-	// stores a time.Time; the template only ever sees a string.
-	dateLayout = "2006-01-02"
-
 	// templateName names the parsed template for error messages.
 	templateName = "invoice"
 )
 
-// View is the complete set of data the HTML template may read.
-//
-// It exists so the template never reaches into the domain for anything that
-// is not already computed: the invoice total arrives as an int64 and dates arrive
-// as strings.
+// View contains the invoice data formatted for the shared HTML template.
 type View struct {
-	// Invoice carries the metadata (number, customer, notes).
-	Invoice invoice.Invoice
-
-	// Items is the line items, with FinalUnitPrice and Price already
-	// computed by invoice.ComputeItemPrices.
-	Items []invoice.InvoiceItem
-
-	// Total is the grand total, computed by invoice.CalculateTotal.
-	Total int64
-
-	// Date is Invoice.Date pre-formatted, because formatting in the
-	// template would hide the layout choice deep inside the HTML.
-	Date string
-
-	// Company is the seller's branding, loaded from configuration
-	// (roadmap steps 23 and 24). It may be zero when no config file is
-	// present, in which case the template falls back to a placeholder.
-	Company config.Company
-
-	// Logo is the company logo rendered as an inline data: URI, ready to
-	// drop straight into an <img src>. It is empty when no logo is
-	// configured or the file cannot be read, so the template can skip it
-	// without leaving blank space (roadmap step 24).
-	Logo string
-
-	// HasDiscount tells the template whether to render the discount
-	// column. Persian invoices omit it entirely when nothing is
-	// discounted, which keeps the table narrow.
-	HasDiscount bool
-
-	FontFaceCSS template.CSS
+	Number, Date, Customer, CustomerPhone, CustomerAddress, Description string
+	Items                                                               []Line
+	Total, PreviousBalance, AccountTotal                                string
+	Company                                                             config.Company
+	Logo                                                                string
+	HasDiscount                                                         bool
+	FontFaceCSS                                                         template.CSS
+	accountTotalError                                                   error
 }
 
-// NewView builds the template data for an invoice whose items have already
-// been priced and whose total has already been calculated.
-//
-// company carries the seller's branding (name, contact, logo). A zero value
-// is perfectly valid and simply produces an unbranded invoice.
+// Line carries the printable values of one invoice item.
+type Line struct {
+	TechnicalCode, Description, Quantity, UnitPrice, Price, Discount string
+}
+
+// NewView prepares a priced spreadsheet invoice for rendering.
 func NewView(inv invoice.Invoice, total int64, company config.Company) View {
 	view := View{
-		Invoice:     inv,
-		Items:       inv.Items,
-		Total:       total,
-		Company:     company,
-		Logo:        resolveLogo(company.Logo),
-		FontFaceCSS: template.CSS(FontFaceCSS()),
+		Number: inv.Number, Customer: inv.Customer, Description: inv.Description,
+		Company: company, Total: ToPersianDigits(FormatMoney(total)),
+		PreviousBalance: ToPersianDigits(FormatMoney(inv.BalanceBefore())),
 	}
-
 	if !inv.Date.IsZero() {
 		view.Date = ToJalali(inv.Date)
 	}
-
+	// The CLI validates this sum before rendering.
+	accountTotal, err := invoice.CalculateAccountTotal(total, inv.BalanceBefore())
+	view.AccountTotal = ToPersianDigits(FormatMoney(accountTotal))
+	view.accountTotalError = err
 	for _, item := range inv.Items {
-		if item.DiscountPercent > 0 {
-			view.HasDiscount = true
-			break
+		line := Line{
+			TechnicalCode: item.TechnicalCode, Description: item.Description,
+			Quantity:  ToPersianDigits(strconv.FormatUint(uint64(item.Quantity), 10)),
+			UnitPrice: ToPersianDigits(FormatMoney(item.UnitPrice)), Price: ToPersianDigits(FormatMoney(item.Price)),
 		}
+		if item.DiscountPercent > 0 {
+			line.Discount = ToPersianDigits(FormatPercent(item.DiscountPercent))
+			view.HasDiscount = true
+		}
+		view.Items = append(view.Items, line)
 	}
-
 	return view
-}
-
-// AccountTotal returns the balance after applying the invoice total.
-func (v View) AccountTotal() (int64, error) {
-	return invoice.CalculateAccountTotal(v.Total, v.Invoice.BalanceBefore())
 }
 
 // Render returns the full HTML document for the view.
@@ -116,6 +85,11 @@ func Render(v View) (string, error) {
 
 // RenderTo writes the rendered HTML document to w.
 func RenderTo(w io.Writer, v View) error {
+	if v.accountTotalError != nil {
+		return v.accountTotalError
+	}
+	v.Logo = resolveLogo(v.Company.Logo)
+	v.FontFaceCSS = template.CSS(FontFaceCSS())
 	tmpl, err := ParseTemplate()
 	if err != nil {
 		return err
@@ -130,17 +104,10 @@ func RenderTo(w io.Writer, v View) error {
 // ParseTemplate parses the embedded invoice template together with the
 // functions the template is allowed to call.
 func ParseTemplate() (*template.Template, error) {
-	// Template functions, in alphabetical order:
-	//
-	//	money renders an amount with thousands separators
-	//	pct   renders a discount percentage
-	//	inc   turns a zero-based range index into a row number
 	tmpl, err := template.New(templateName).
 		Funcs(template.FuncMap{
-			"money": func(v int64) string { return ToPersianDigits(FormatMoney(v)) },
-			"pct":   func(v float32) string { return ToPersianDigits(FormatPercent(v)) },
-			"inc":   func(i int) string { return ToPersianDigits(strconv.Itoa(i + 1)) },
-			"fa":    ToPersianDigits,
+			"inc": func(i int) string { return ToPersianDigits(strconv.Itoa(i + 1)) },
+			"fa":  ToPersianDigits,
 		}).
 		Parse(templates.InvoiceHTML)
 	if err != nil {

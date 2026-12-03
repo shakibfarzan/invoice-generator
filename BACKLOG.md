@@ -1,18 +1,14 @@
 # Invoice Generator backlog
 
+## Completed
+
+- [x] **Verify the sample invoice.** Checked the workbook PDF's Persian RTL
+  layout, line items, invoice total, and balances.
+
+- [x] **Expose invoice rendering for Accounting.** The `render` package
+  accepts saved sale data directly. The workbook and CSV entry points remain available.
+
 ## Next
-
-- [ ] **Verify the sample invoice.** Requires Chrome or Chromium. Run
-  `generate` on `examples/invoice.xlsx` and inspect the resulting PDF.
-  Done when the Persian RTL layout is readable and the invoice total,
-  previous balance, and total account balance match the input and calculations.
-
-## Later
-
-- [ ] **Expose invoice rendering for Accounting.** Depends on the verified
-  rendering baseline and an agreed input contract. Done when Accounting can
-  submit invoice data without constructing a spreadsheet and the existing CLI
-  still generates its sample PDF.
 - [ ] **Add the remaining CLI workflows.** Follow the
   [generator roadmap](invoice-generator-roadmap.md) for `validate`,
   `preview`, and `batch`. Update the usage docs as each command lands.

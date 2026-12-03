@@ -286,3 +286,12 @@ Planned (see `invoice-generator-roadmap.md`):
 - `validate`, `preview`, and `batch` commands.
 - Richer configuration (default currency, tax rate, output directory).
 - Verbose logging and a broader testing strategy.
+
+## Rendering saved sales from Go
+
+Accounting uses `invoice-generator/render` to generate the same Persian RTL
+PDF as the CLI. Pass a `render.Document` with the saved line items, total,
+and optional previous balance to `render.Generate(ctx, document, company)`.
+It returns PDF bytes. Amounts are in toman and the renderer preserves the
+stored line totals. The caller supplies a cancellation context. Chrome or
+Chromium must be available to the process.

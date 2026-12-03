@@ -382,7 +382,20 @@ func TestExampleFiles(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ParseInvoiceExcel(examples/invoice.xlsx) error = %v", err)
 	}
-	assertInvoicesEqual(t, inv, wantDefaultInvoice(t))
+	assertInvoicesEqual(t, inv, invoice.Invoice{
+		Number: "10009", Date: time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC),
+		Customer: "بذرافکن", Description: "فروش به صورت نقدی می باشد.",
+		Items: []invoice.InvoiceItem{
+			{Description: "بلبرینگ کلاچ 405 تبریز", Quantity: 2, UnitPrice: 1450000},
+			{Description: "درپوش فیلتر روغن کوتاه فلزی 206", Quantity: 10, UnitPrice: 800000},
+			{Description: "سنسور دور موتور ساژم", Quantity: 6, UnitPrice: 850000},
+			{Description: "فندکی کامل 206", Quantity: 10, UnitPrice: 650000},
+			{Description: "دنده استارت پژو 405 جدید", Quantity: 4, UnitPrice: 1100000},
+		},
+	})
+	if inv.PreviousBalance == nil || *inv.PreviousBalance != 0 {
+		t.Errorf("sample workbook should specify a zero previous balance")
+	}
 
 	items, err := ParseItemsCSVFile(filepath.Join("..", "..", "examples", "items.csv"))
 	if err != nil {

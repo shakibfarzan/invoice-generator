@@ -31,11 +31,25 @@ var faDigits = strings.NewReplacer(
 //	FormatMoney(1234500)   // "1,234,500"
 //	FormatMoney(-1234500)  // "-1,234,500"
 func FormatMoney(amount int64) string {
-	digits := strconv.FormatInt(amount, 10)
-	if amount < 0 {
-		return "-" + groupDigits(digits[1:])
+	return formatMoneyDigits(strconv.FormatInt(amount, 10))
+}
+
+// FormatDecimalMoney groups the integer part and preserves stored decimal precision.
+func FormatDecimalMoney(amount float64) string {
+	return formatMoneyDigits(strconv.FormatFloat(amount, 'f', -1, 64))
+}
+
+func formatMoneyDigits(amount string) string {
+	digits, fraction, hasFraction := strings.Cut(amount, ".")
+	if strings.HasPrefix(digits, "-") {
+		digits = "-" + groupDigits(digits[1:])
+	} else {
+		digits = groupDigits(digits)
 	}
-	return groupDigits(digits)
+	if hasFraction {
+		return digits + "." + fraction
+	}
+	return digits
 }
 
 // FormatPercent renders a discount percentage without a trailing ".0".

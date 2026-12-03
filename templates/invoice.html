@@ -13,7 +13,8 @@
 <html lang="fa" dir="rtl">
 <head>
 	<meta charset="utf-8">
-	<title>فاکتور {{fa .Invoice.Number}}</title>
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:">
+	<title>فاکتور {{fa .Number}}</title>
 	<style>
 		{{.FontFaceCSS}}
 
@@ -347,7 +348,7 @@
 			<table class="meta">
 				<tr>
 					<th>شماره فاکتور</th>
-					<td>{{fa .Invoice.Number}}</td>
+					<td>{{fa .Number}}</td>
 				</tr>
 				<tr>
 					<th>تاریخ</th>
@@ -374,7 +375,9 @@
 
 		<div class="party">
 			<h2>خریدار</h2>
-			<p class="name">{{.Invoice.Customer}}</p>
+			<p class="name">{{.Customer}}</p>
+			{{if .CustomerPhone}}<p class="detail" dir="ltr">{{.CustomerPhone}}</p>{{end}}
+			{{if .CustomerAddress}}<p class="detail">{{.CustomerAddress}}</p>{{end}}
 		</div>
 	</section>
 
@@ -398,14 +401,14 @@
 					<td class="col-no">{{inc $i}}</td>
 					<td class="col-code">{{if $item.TechnicalCode}}{{$item.TechnicalCode}}{{else}}<span class="empty">—</span>{{end}}</td>
 					<td class="description">{{$item.Description}}</td>
-					<td class="col-qty">{{fa $item.Quantity}}</td>
-					<td class="col-money">{{money $item.UnitPrice}}</td>
+					<td class="col-qty">{{$item.Quantity}}</td>
+					<td class="col-money">{{$item.UnitPrice}}</td>
 					{{if $.HasDiscount}}
 					<td class="col-discount">
-						{{if $item.DiscountPercent}}{{pct $item.DiscountPercent}}{{else}}<span class="empty">—</span>{{end}}
+						{{if $item.Discount}}{{$item.Discount}}{{else}}<span class="empty">—</span>{{end}}
 					</td>
 					{{end}}
-					<td class="col-money">{{money $item.Price}}</td>
+					<td class="col-money">{{$item.Price}}</td>
 				</tr>
 				{{end}}
 			</tbody>
@@ -415,22 +418,22 @@
 		<table class="totals">
 			<tr>
 				<td>جمع کل فاکتور</td>
-				<td class="amount">{{money .Total}}<span class="unit">تومان</span></td>
+				<td class="amount">{{.Total}}<span class="unit">تومان</span></td>
 			</tr>
 			<tr>
 				<td>مانده حساب قبلی</td>
-				<td class="amount">{{money .Invoice.BalanceBefore}}<span class="unit">تومان</span></td>
+				<td class="amount">{{.PreviousBalance}}<span class="unit">تومان</span></td>
 			</tr>
 			<tr class="grand">
 				<td>جمع کل حساب با احتساب این فاکتور</td>
-				<td class="amount">{{money .AccountTotal}}<span class="unit">تومان</span></td>
+				<td class="amount">{{.AccountTotal}}<span class="unit">تومان</span></td>
 			</tr>
 		</table>
 
-		{{if .Invoice.Description}}
+		{{if .Description}}
 		<section class="notes">
 			<h2>توضیحات</h2>
-			<p>{{.Invoice.Description}}</p>
+			<p>{{.Description}}</p>
 		</section>
 		{{end}}
 

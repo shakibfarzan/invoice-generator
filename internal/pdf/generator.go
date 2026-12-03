@@ -55,6 +55,15 @@ func Generate(ctx context.Context, inv invoice.Invoice, total int64, outputPath 
 	return GenerateFromHTML(ctx, html, outputPath)
 }
 
+// GenerateBytes renders the view and prints it to PDF in memory.
+func GenerateBytes(ctx context.Context, view View) ([]byte, error) {
+	html, err := Render(view)
+	if err != nil {
+		return nil, err
+	}
+	return printHTMLToPDF(ctx, html)
+}
+
 // GenerateFromHTML prints an already rendered HTML document to outputPath,
 // creating the parent directory if it does not exist.
 //
