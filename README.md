@@ -271,6 +271,9 @@ the fields above, so no third-party YAML library is required.
 
 ## Status & roadmap
 
+See [STATUS.md](STATUS.md) for the latest review, [BACKLOG.md](BACKLOG.md)
+for upcoming work, and [AGENTS.md](AGENTS.md) for development instructions.
+
 Implemented:
 
 - Invoice domain model, money-safe calculations, validation.
